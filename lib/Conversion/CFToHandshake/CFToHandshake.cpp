@@ -410,8 +410,12 @@ static void removeBlockOperands(Region &f) {
   for (Block &block : f) {
     if (!block.isEntryBlock()) {
       int x = block.getNumArguments() - 1;
-      for (int i = x; i >= 0; --i)
+      auto blockArgs = block.getArguments();
+      for (int i = x; i >= 0; --i) {
+        if (isa<mlir::MemRefType>(blockArgs[i].getType()))
+          continue; // memerefs were not handled during the insert operation
         block.eraseArgument(i);
+      }
     }
   }
 }
